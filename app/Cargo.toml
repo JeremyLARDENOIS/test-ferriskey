@@ -1,0 +1,20 @@
+[package]
+name = "ferriskey-yew-poc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base64 = "0.22"
+gloo-net = "0.6"
+gloo-storage = "0.3"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+url = "2"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Location", "Window"] }
+yew = { version = "0.21", features = ["csr"] }
+

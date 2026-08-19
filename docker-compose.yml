@@ -1,0 +1,68 @@
+name: ferriskey-yew-poc
+
+services:
+  db:
+    image: postgres:18.2
+    environment:
+      PGUSER: ferriskey
+      POSTGRES_DB: ferriskey
+      POSTGRES_USER: ferriskey
+      POSTGRES_PASSWORD: ferriskey
+    volumes:
+      - ferriskey-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d ferriskey"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrations:
+    image: ghcr.io/ferriskey/ferriskey-api:0.7.1
+    entrypoint: ["sqlx"]
+    command: ["migrate", "run", "--source", "/usr/local/src/ferriskey/migrations"]
+    environment:
+      DATABASE_URL: postgresql://ferriskey:ferriskey@db/ferriskey
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  ferriskey:
+    image: ghcr.io/ferriskey/ferriskey-api:0.7.1
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: ferriskey
+      DATABASE_USER: ferriskey
+      DATABASE_PASSWORD: ferriskey
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@local.test}
+      WEBAPP_URL: http://localhost:5555
+      ALLOWED_ORIGINS: http://localhost:5555,http://localhost:8080
+    ports:
+      - "3333:3333"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
+  ferriskey-console:
+    image: ghcr.io/ferriskey/ferriskey-webapp:0.7.1
+    environment:
+      API_URL: http://localhost:3333
+    ports:
+      - "5555:80"
+    depends_on:
+      ferriskey:
+        condition: service_started
+
+  yew:
+    build:
+      context: ./app
+    ports:
+      - "8080:80"
+    depends_on:
+      ferriskey:
+        condition: service_started
+
+volumes:
+  ferriskey-data:
