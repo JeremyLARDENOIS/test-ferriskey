@@ -30,11 +30,12 @@ Administration console: `admin` / `admin`.
 - the `alice` user with a non-temporary password.
 
 The [`ferriskey/ferriskey`](https://github.com/ferriskey/terraform-provider-ferriskey)
-provider declaratively manages the realm, client, redirect URIs, and user. Its
-`0.1.0` release does not manage user passwords yet, so a `terraform_data`
-resource invokes a small REST script only for that operation. Secrets are
-marked `sensitive`, but the password remains in Terraform state; this tradeoff
-is acceptable only for this local POC.
+provider declaratively manages the realm, client, redirect URIs, and user,
+including the user's password. The password is passed through the write-only
+`password_wo` attribute from an ephemeral variable, so it is never stored in
+the plan or the state (Terraform >= 1.11). Because Terraform cannot compare a
+value it does not keep, the password is only sent on creation and when
+`password_trigger` changes: bump it whenever you change the password.
 
 ## Flow security
 
