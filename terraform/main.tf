@@ -23,30 +23,14 @@ resource "ferriskey_user" "alice" {
   lastname       = "Demo"
   email_verified = true
   enabled        = true
+
+  # Write-only: never stored in the plan or the state. Bump password_trigger
+  # to send a new password to FerrisKey.
+  password_wo        = var.user_password
+  password_trigger   = "1"
+  password_temporary = false
 }
 
 data "ferriskey_openid_configuration" "demo" {
   realm = ferriskey_realm.demo.name
-}
-
-# The provider does not manage user credentials yet, so REST is retained only
-# for this operation.
-resource "terraform_data" "demo_user_password" {
-  triggers_replace = {
-    always_run = timestamp()
-    user_id    = ferriskey_user.alice.user_uuid
-  }
-
-  provisioner "local-exec" {
-    working_dir = path.module
-    command     = "${path.module}/../scripts/set-user-password.sh"
-    environment = {
-      FERRISKEY_URL  = var.ferriskey_url
-      ADMIN_USERNAME = var.admin_username
-      ADMIN_PASSWORD = var.admin_password
-      REALM          = ferriskey_realm.demo.name
-      USER_ID        = ferriskey_user.alice.user_uuid
-      DEMO_PASSWORD  = var.user_password
-    }
-  }
 }

@@ -39,6 +39,7 @@ variable "username" {
 variable "user_password" {
   type      = string
   sensitive = true
+  ephemeral = true
   default   = "Alice-demo-2026!"
 }
 
